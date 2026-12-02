@@ -18,6 +18,12 @@
   --tl-radius: 12px;
   --tl-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 
+  /* Layout constants the thread line is drawn from. */
+  --tl-avatar: 36px;
+  --tl-gap: 12px;
+  --tl-indent: calc(var(--tl-avatar) + var(--tl-gap));
+  --tl-thread-x: 17px;
+
   position: relative;
   color: var(--tl-ink);
   font-family: var(--tl-font);
@@ -272,7 +278,7 @@
 
 .tl-item {
   display: flex;
-  gap: 12px;
+  gap: var(--tl-gap);
   padding: 14px 0;
   border-top: 1px solid var(--tl-line);
 }
@@ -286,8 +292,8 @@
   align-items: center;
   justify-content: center;
   flex: none;
-  width: 36px;
-  height: 36px;
+  width: var(--tl-avatar);
+  height: var(--tl-avatar);
   border-radius: 50%;
   background: var(--av, #5b6b62);
   color: #fff;
@@ -501,9 +507,9 @@
 .tl-list > .tl-item.tl-threaded.is-open::before {
   content: "";
   position: absolute;
-  left: 18px;
+  left: var(--tl-thread-x);
   top: 46px;
-  width: 12px;
+  width: 13px;
   height: 12px;
   border-top: 1px solid var(--tl-line-2);
   border-left: 1px solid var(--tl-line-2);
@@ -514,7 +520,7 @@
 .tl-list > .tl-item.tl-threaded.is-open::after {
   content: "";
   position: absolute;
-  left: 17px;
+  left: var(--tl-thread-x);
   top: 58px;
   bottom: 12px;
   width: 1px;
@@ -538,9 +544,9 @@
 .tl-list > .tl-item.tl-threaded.is-open .tl-replies > .tl-item::before {
   content: "";
   position: absolute;
-  left: -31px;
+  left: calc(var(--tl-thread-x) - var(--tl-indent));
   top: 4px;
-  width: 31px;
+  width: calc(var(--tl-indent) - var(--tl-thread-x));
   height: 22px;
   border-left: 1px solid var(--tl-line-2);
   border-bottom: 1px solid var(--tl-line-2);
@@ -841,8 +847,8 @@
     padding: 12px 14px 14px;
   }
 
-  .tl-item {
-    gap: 10px;
+  .tl-root {
+    --tl-gap: 10px;
   }
 
   .tl-actions {
