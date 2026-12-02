@@ -524,12 +524,33 @@
 }
 
 .tl-replies > .tl-item {
+  position: relative;
   padding: 10px 0;
   border-top: 0;
 }
 
 .tl-replies > .tl-item:first-child {
   padding-top: 2px;
+}
+
+/* Each reply is joined to the trunk by a curve that turns into its avatar,
+   matching the branch at the parent. */
+.tl-list > .tl-item.tl-threaded.is-open .tl-replies > .tl-item::before {
+  content: "";
+  position: absolute;
+  left: -31px;
+  top: 4px;
+  width: 31px;
+  height: 22px;
+  border-left: 1px solid var(--tl-line-2);
+  border-bottom: 1px solid var(--tl-line-2);
+  border-bottom-left-radius: 14px;
+  pointer-events: none;
+}
+
+.tl-list > .tl-item.tl-threaded.is-open .tl-replies > .tl-item:first-child::before {
+  top: 0;
+  height: 18px;
 }
 
 .tl-more-li {

@@ -6,8 +6,8 @@ build step, no backend — three files you can drop into any page.
 **Demo:** https://kudomo-abasi.github.io/threadline/
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/preview-thread-dark.png">
-  <img src="docs/preview-thread-light.png" alt="Threadline comment thread: a long comment clamped to four lines with a Read more button, and three replies joined to their parent by a curved thread line">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/preview-thread-v2-dark.png">
+  <img src="docs/preview-thread-v2-light.png" alt="Threadline comment thread: a long comment clamped to four lines with a Read more button, and three replies joined to their parent by a thread line that curves into each avatar">
 </picture>
 
 Threadline is an original component: its layout, wording, icons, design tokens
@@ -20,7 +20,7 @@ another product's code, assets, names or visual design.
 
 - Top-level comments with one level of nested replies
 - Long comments clamp to four lines with **Read more** / **Show less**, replies included
-- Replies joined to their parent by a curved thread line that branches from the parent avatar
+- Replies joined to their parent by a thread line that branches from the parent avatar and curves into each reply avatar
 - Like / dislike with counts and pressed states
 - Inline reply composer with a "Replying to" chip
 - Collapsible replies with "View 3 replies" and "Show 3 more replies"
