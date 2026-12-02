@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Threadline — an embeddable comment thread in plain HTML, CSS and JavaScript. No framework, no build step, no backend.">
+  <title>Threadline — an embeddable comment thread</title>
+  <script>
+    try {
+      var pref = localStorage.getItem('threadline.demo.v1.theme') || 'auto';
+      var dark = pref === 'dark' || (pref === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.setAttribute('data-tl-theme', dark ? 'dark' : 'light');
+    } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="threadline.css">
+  <style>
+    :root {
+      --page-bg: #f4f5f5;
+      --page-card: #ffffff;
+      --page-ink: #1f2320;
+      --page-body: #4b504c;
+      --page-muted: #6b716c;
+      --page-faint: #939992;
+      --page-line: #e7e9e7;
+      --page-accent: #244d3b;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --serif: Georgia, "Times New Roman", serif;
+    }
+
+    html[data-tl-theme="dark"] {
+      --page-bg: #0e100f;
+      --page-card: #151816;
+      --page-ink: #e9ece9;
+      --page-body: #b8beb9;
+      --page-muted: #939b95;
+      --page-faint: #737b75;
+      --page-line: #282d29;
+      --page-accent: #8fc0a6;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--page-bg);
+      color: var(--page-ink);
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; }
+
+    .site-head {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 26px 20px 0;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+    }
+
+    .brand svg { display: block; color: var(--page-accent); }
+
+    .head-links {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-left: auto;
+      font-size: 12.5px;
+      color: var(--page-muted);
+    }
+
+    .head-links a {
+      color: var(--page-muted);
+      text-decoration: none;
+      font-weight: 550;
+    }
+
+    .head-links a:hover { color: var(--page-ink); }
+
+    .ver {
+      padding: 2px 7px;
+      border: 1px solid var(--page-line);
+      border-radius: 999px;
+      font-size: 11px;
+      color: var(--page-faint);
+      letter-spacing: 0.02em;
+    }
+
+    main {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 22px 20px 8px;
+    }
+
+    .context {
+      padding: 24px;
+      border: 1px solid var(--page-line);
+      border-radius: 12px;
+      background: var(--page-card);
+    }
+
+    .eyebrow {
+      margin: 0 0 10px;
+      color: var(--page-faint);
+      font-size: 11px;
+      font-weight: 650;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+    }
+
+    .context h1 {
+      margin: 0 0 8px;
+      font-family: var(--serif);
+      font-size: clamp(22px, 4.2vw, 29px);
+      font-weight: 500;
+      line-height: 1.24;
+      letter-spacing: -0.015em;
+    }
+
+    .byline {
+      margin: 0 0 14px;
+      color: var(--page-faint);
+      font-size: 12.5px;
+    }
+
+    .excerpt {
+      margin: 0;
+      padding-top: 14px;
+      border-top: 1px solid var(--page-line);
+      color: var(--page-body);
+      font-size: 14.5px;
+      line-height: 1.65;
+    }
+
+    #comments { margin-top: 16px; }
+
+    .site-foot {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 8px 20px 40px;
+      color: var(--page-muted);
+      font-size: 12.5px;
+    }
+
+    .foot-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 16px;
+    }
+
+    .foot-row p { margin: 0; }
+
+    .reset {
+      margin-left: auto;
+      padding: 4px 8px;
+      border: 1px solid var(--page-line);
+      border-radius: 7px;
+      background: transparent;
+      color: var(--page-muted);
+      font: 550 12px var(--sans);
+      cursor: pointer;
+    }
+
+    .reset:hover { color: var(--page-ink); border-color: var(--page-faint); }
+
+    .fine {
+      margin: 10px 0 0;
+      color: var(--page-faint);
+      font-size: 11.5px;
+    }
+
+    @media (max-width: 520px) {
+      .site-head { padding: 20px 16px 0; }
+      main { padding: 16px 16px 8px; }
+      .context { padding: 18px; }
+      .site-foot { padding: 8px 16px 32px; }
+      .head-links { gap: 10px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="site-head">
+    <div class="brand">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+        <path d="M9 4.5v9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        <circle cx="9" cy="3.6" r="2" fill="currentColor"/>
+        <circle cx="9" cy="14.6" r="1.4" fill="currentColor" opacity="0.55"/>
+      </svg>
+      threadline
+    </div>
+    <div class="head-links">
+      <span class="ver">v1.0</span>
+      <a href="https://github.com/Kudomo-Abasi/threadline">GitHub</a>
+    </div>
+  </header>
+
+  <main>
+    <article class="context">
+      <p class="eyebrow">Psalm 8 · A meditation</p>
+      <h1>What is man that you are mindful of him?</h1>
+      <p class="byline">Daily Bread · 4 min read</p>
+      <p class="excerpt">
+        The heavens are vast enough to make any honest reader small. The psalm does not deny
+        the smallness — it answers it.
+      </p>
+    </article>
+
+    <section id="comments" aria-label="Comments"></section>
+  </main>
+
+  <footer class="site-foot">
+    <div class="foot-row">
+      <p>Frontend only — comments and reactions stay in this browser.</p>
+      <button class="reset" type="button" data-reset>Reset demo</button>
+    </div>
+    <p class="fine">Threadline is MIT licensed · Three files, no dependencies · No account, no server, no tracking.</p>
+  </footer>
+
+  <script src="demo-data.js"></script>
+  <script src="threadline.js"></script>
+  <script>
+    (function () {
+      var root = document.getElementById('comments');
+      if (!window.Threadline || !window.THREADLINE_DEMO) return;
+
+      window.threadline = Threadline.create(root, {
+        viewer: { id: 'u-you', name: 'You' },
+        comments: window.THREADLINE_DEMO,
+        persist: true,
+        storageKey: 'threadline.demo.v1',
+        applyThemeToDocument: true,
+        pageSize: 5
+      });
+
+      var reset = document.querySelector('[data-reset]');
+      if (reset) {
+        reset.addEventListener('click', function () {
+          try {
+            localStorage.removeItem('threadline.demo.v1');
+            localStorage.removeItem('threadline.demo.v1.theme');
+          } catch (e) {}
+          location.reload();
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
