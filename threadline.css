@@ -517,12 +517,14 @@
   pointer-events: none;
 }
 
+/* The trunk stops where the last reply's branch turns into its avatar;
+   the component measures that inset and sets --tl-trunk-end. */
 .tl-list > .tl-item.tl-threaded.is-open::after {
   content: "";
   position: absolute;
   left: var(--tl-thread-x);
   top: 58px;
-  bottom: 12px;
+  bottom: var(--tl-trunk-end, 12px);
   width: 1px;
   border-radius: 1px;
   background: var(--tl-line-2);

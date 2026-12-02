@@ -526,6 +526,27 @@
 
   Threadline.prototype.scheduleClamp = function () {
     this.applyClamps(this.root);
+    this.syncTrunks();
+  };
+
+  /* The thread line has to stop at the last reply's branch, and that corner
+     sits at a height only layout knows. Measure it instead of guessing. */
+  Threadline.prototype.syncTrunks = function () {
+    var items = this.root.querySelectorAll('.tl-item.tl-threaded.is-open');
+    for (var i = 0; i < items.length; i++) {
+      var li = items[i];
+      var replies = li.querySelector(':scope > .tl-body > .tl-replies');
+      var list = replies ? replies.querySelectorAll(':scope > .tl-item') : [];
+      if (!list.length) continue;
+      var last = list[list.length - 1];
+      var hook = global.getComputedStyle(last, '::before');
+      var corner =
+        last.getBoundingClientRect().top +
+        (parseFloat(hook.top) || 0) +
+        (parseFloat(hook.height) || 0);
+      var end = li.getBoundingClientRect().bottom - corner;
+      li.style.setProperty('--tl-trunk-end', Math.max(0, Math.round(end * 10) / 10) + 'px');
+    }
   };
 
   Threadline.prototype.applyClamps = function (scope) {
@@ -1267,6 +1288,15 @@
     };
     global.addEventListener('resize', this.onResize);
 
+    /* Text reflow, a webfont arriving or the embedder resizing the container
+       all move the thread line's end without a window resize. */
+    if (global.ResizeObserver) {
+      this.observer = new global.ResizeObserver(function () {
+        self.syncTrunks();
+      });
+      this.observer.observe(this.root);
+    }
+
     this.onHash = function () {
       self.handleHash();
     };
@@ -1341,6 +1371,10 @@
     global.removeEventListener('scroll', this.onScroll, true);
     global.removeEventListener('resize', this.onResize);
     global.removeEventListener('hashchange', this.onHash);
+    if (this.observer) {
+      this.observer.disconnect();
+      this.observer = null;
+    }
     this.root.innerHTML = '';
     this.root.classList.remove('tl-root');
     this.root.removeAttribute('data-theme');
