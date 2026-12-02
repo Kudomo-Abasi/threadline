@@ -14,6 +14,8 @@ another product's code, assets, names or visual design.
 ## What it does
 
 - Top-level comments with one level of nested replies
+- Long comments clamp to four lines with **Read more** / **Show less**, replies included
+- Replies joined to their parent by a curved thread line that branches from the parent avatar
 - Like / dislike with counts and pressed states
 - Inline reply composer with a "Replying to" chip
 - Collapsible replies with "View 3 replies" and "Show 3 more replies"

@@ -25,7 +25,9 @@
           author: { id: 'u-daniel', name: 'Daniel Tetteh' },
           text:
             'This is the verse I return to when the news is too loud. It is not a small thing ' +
-            'to be remembered by the one who named the stars.',
+            'to be remembered by the one who named the stars. I have started praying it before ' +
+            'I open my phone in the morning, and the difference is not in the news — it is in ' +
+            'who I believe is holding the day.',
           createdAt: ago(2760),
           likes: 12,
           replies: []

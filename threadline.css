@@ -339,6 +339,29 @@
   overflow-wrap: anywhere;
 }
 
+.tl-text.is-clamped {
+  max-height: calc(1.62em * 4);
+  overflow: hidden;
+}
+
+.tl-readmore {
+  margin: 3px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--tl-accent);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tl-readmore:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-decoration-thickness: 1px;
+}
+
 .tl-gone {
   color: var(--tl-faint);
   font-style: italic;
@@ -469,15 +492,35 @@
   padding: 0;
 }
 
-.tl-replies::before {
+/* Thread line: branches out of the parent comment's avatar and runs down
+   beside the replies. Only shown while the thread is open. */
+.tl-list > .tl-item.tl-threaded {
+  position: relative;
+}
+
+.tl-list > .tl-item.tl-threaded.is-open::before {
   content: "";
   position: absolute;
-  left: -30px;
-  top: -4px;
-  bottom: 14px;
+  left: 18px;
+  top: 46px;
+  width: 12px;
+  height: 12px;
+  border-top: 1px solid var(--tl-line-2);
+  border-left: 1px solid var(--tl-line-2);
+  border-top-left-radius: 12px;
+  pointer-events: none;
+}
+
+.tl-list > .tl-item.tl-threaded.is-open::after {
+  content: "";
+  position: absolute;
+  left: 17px;
+  top: 58px;
+  bottom: 12px;
   width: 1px;
   border-radius: 1px;
   background: var(--tl-line-2);
+  pointer-events: none;
 }
 
 .tl-replies > .tl-item {
@@ -779,10 +822,6 @@
 
   .tl-item {
     gap: 10px;
-  }
-
-  .tl-replies::before {
-    left: -26px;
   }
 
   .tl-actions {

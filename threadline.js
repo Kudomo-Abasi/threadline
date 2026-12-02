@@ -56,6 +56,8 @@
     hideReplies: 'Hide replies',
     showMoreReplies: 'Show {n} more {word}',
     moreComments: 'Show {n} more {word}',
+    readMore: 'Read more',
+    showLess: 'Show less',
     empty: 'No comments yet. Start the conversation.'
   };
 
@@ -316,6 +318,7 @@
       sort: 'top',
       page: 1,
       expanded: {},
+      expandedText: {},
       shown: {},
       hidden: {},
       theme: 'auto'
@@ -516,6 +519,55 @@
 
     this.refs.empty.hidden = all.length > 0;
     this.updateCount();
+    this.scheduleClamp();
+  };
+
+  /* ---------- long-comment clamp ---------- */
+
+  Threadline.prototype.scheduleClamp = function () {
+    this.applyClamps(this.root);
+  };
+
+  Threadline.prototype.applyClamps = function (scope) {
+    scope = scope || this.root;
+    var items = scope.querySelectorAll('.tl-item[data-cid]');
+    for (var i = 0; i < items.length; i++) this.clampItem(items[i]);
+    if (scope !== this.root && scope.classList && scope.classList.contains('tl-item')) {
+      this.clampItem(scope);
+    }
+  };
+
+  Threadline.prototype.clampItem = function (li) {
+    if (!li.getClientRects().length) return;
+    var body = li.querySelector(':scope > .tl-body');
+    if (!body) return;
+    var text = body.querySelector(':scope > .tl-text');
+    if (!text || text.classList.contains('tl-gone')) return;
+
+    var id = li.getAttribute('data-cid');
+    var btn = body.querySelector(':scope > .tl-readmore');
+
+    /* measure unclamped */
+    text.classList.remove('is-clamped');
+    var lineHeight = parseFloat(global.getComputedStyle(text).lineHeight) || 23;
+    var overflows = text.scrollHeight > Math.round(lineHeight * 4) + 2;
+
+    if (!overflows) {
+      if (btn && btn.parentNode) btn.parentNode.removeChild(btn);
+      return;
+    }
+
+    if (!btn) {
+      btn = button('tl-readmore');
+      btn.setAttribute('data-act', 'readmore');
+      text.parentNode.insertBefore(btn, text.nextSibling);
+    }
+
+    var expanded = !!this.state.expandedText[id];
+    if (expanded) text.classList.remove('is-clamped');
+    else text.classList.add('is-clamped');
+    btn.textContent = expanded ? this.opts.strings.showLess : this.opts.strings.readMore;
+    btn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
   };
 
   Threadline.prototype.avatarNode = function (author, small) {
@@ -611,6 +663,8 @@
     var count = c.replies.length;
     if (!count) return;
 
+    li.classList.add('tl-threaded');
+
     var toggle = button('tl-toggle');
     toggle.setAttribute('data-act', 'toggle');
     body.appendChild(toggle);
@@ -628,6 +682,7 @@
     if (!toggle) return;
     var open = !!this.state.expanded[c.id];
     var n = c.replies.length;
+    li.classList.toggle('is-open', open);
     toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
     toggle.textContent = open
       ? this.opts.strings.hideReplies
@@ -665,12 +720,14 @@
     ul.hidden = !this.state.expanded[c.id];
     if (this.state.expanded[c.id]) this.fillReplies(c, ul);
     this.syncToggle(c, li);
+    this.scheduleClamp();
   };
 
   Threadline.prototype.refreshThread = function (c) {
     var old = document.getElementById('threadline-c-' + c.id);
     if (!old) return;
     old.replaceWith(this.itemNode(c, true));
+    this.scheduleClamp();
   };
 
   Threadline.prototype.updateVotes = function (c) {
@@ -915,6 +972,7 @@
           delete self.state.hidden[c.id];
           var again = document.getElementById('threadline-c-' + c.id);
           if (again) again.hidden = false;
+          self.scheduleClamp();
         });
       }
     });
@@ -1117,6 +1175,7 @@
       );
     }
 
+    this.state.expandedText[id] = true;
     if (found.parent) {
       this.state.expanded[top.id] = true;
       this.state.shown[top.id] = top.replies.length;
@@ -1204,6 +1263,7 @@
 
     this.onResize = function () {
       if (!self.refs.menu.hidden) self.closeMenu(false);
+      self.scheduleClamp();
     };
     global.addEventListener('resize', this.onResize);
 
@@ -1251,6 +1311,9 @@
       } else {
         this.openReplyComposer(c.id, c.author.name, null);
       }
+    } else if (action === 'readmore') {
+      this.state.expandedText[c.id] = !this.state.expandedText[c.id];
+      this.clampItem(li);
     } else if (action === 'toggle') {
       this.state.expanded[c.id] = !this.state.expanded[c.id];
       this.setThreadOpen(c, li);
@@ -1258,6 +1321,7 @@
       this.state.shown[c.id] = (this.state.shown[c.id] || 3) + 3;
       var ul = li.querySelector(':scope > .tl-body > .tl-replies');
       if (ul) this.fillReplies(c, ul);
+      this.scheduleClamp();
     } else if (action === 'more') {
       this.openMenu(btn, found);
     }
